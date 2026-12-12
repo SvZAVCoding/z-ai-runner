@@ -1,0 +1,29 @@
+# zai-template: v1
+# version: 1.0.0
+# updated: 2026-12-12
+# description: Шаблон workflow для проектов студии: ворота проекта на самостийном раннере NBK-HOME (self-hosted) — бесплатно и на приватных репозиториях. Копировать в .github/workflows/<проект>-gates.yml проекта, заменить <ID>, пути и команды на свои ворота; перевод репозитория в приватный — только после зелёного прогона на раннере (мастер-план T-0011-014).
+name: TEMPLATE-project-gates
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  project-gates:
+    # NBK-HOME: самостийный раннер — минуты не расходуются (см. z-ai-runner/docs/runner-registration.md)
+    runs-on: self-hosted
+    timeout-minutes: 15
+    steps:
+      - name: Чекаут проекта
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Ворота проекта — ЗАМЕНИТЕ на свои команды
+        run: |
+          echo "Замените этот шаг на ворота проекта: тесты, проверки, аудит"

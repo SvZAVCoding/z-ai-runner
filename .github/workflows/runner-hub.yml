@@ -1,0 +1,61 @@
+# zai-template: v1
+# version: 1.0.0
+# updated: 2026-12-12
+# description: Ворота-зонтик раннер-хаба: чекаут z-ai-platform (приватный, своим токеном) и z-ai-studio (публичный) и полный прогон их ворот на самостийном раннере NBK-HOME. Самостийный раннер не расходует минуты GitHub ни на публичных, ни на приватных репозиториях — топология T-0011-013 (M-0010 раунд 29).
+name: runner-hub
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runner-hub-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  platform-and-studio-gates:
+    runs-on: self-hosted
+    timeout-minutes: 15
+    steps:
+      - name: Чекаут z-ai-runner
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Чекаут z-ai-platform (приватный — токеном workflow)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: SvZAVCoding/z-ai-platform
+          ref: main
+          path: z-ai-platform
+      - name: Чекаут z-ai-studio
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: SvZAVCoding/z-ai-studio
+          ref: main
+          path: z-ai-studio
+      - name: Python 3.11
+        uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
+        with:
+          python-version: '3.11'
+      - name: "Зависимости проверок (мягкий шаг — раннер может быть без PyPI)"
+        continue-on-error: true
+        run: python3 -m pip install --quiet jsonschema pyyaml
+      - name: Репозиторий платформы (validate_repo all)
+        run: python3 tools/validate_repo.py
+        working-directory: z-ai-platform
+      - name: Реестры, контракты, совещания, проекты (студия)
+        run: python3 tools/validate_studio.py --mode all
+        working-directory: z-ai-studio
+      - name: Синхронизация версий (карта манифеста ↔ шапки ↔ паспорта)
+        run: python3 tools/validate_studio.py --mode manifest
+        working-directory: z-ai-studio
+      - name: Обязательные шаблоны файлов (студия)
+        run: python3 tools/validate_file_template.py --all
+        working-directory: z-ai-studio
+      - name: Аудит студии (секреты, workflows, ссылки, читаемость)
+        run: python3 tools/audit.py --ci
+        working-directory: z-ai-studio

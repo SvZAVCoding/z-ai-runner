@@ -1,5 +1,5 @@
 # zai-template: v1
-# version: 1.1.1
+# version: 1.1.2
 # updated: 2026-12-12
 # description: Ворота-зонтик раннер-хаба на все пять репозиториев студии (T-0011-014, M-0010 r31): чекаут z-ai-platform, z-ai-studio, z-ai-pilot-s-0001, UI-TEAMs и GWAR секретом PRIVATE_READ_PAT (contents: read) и полный прогон ворот каждого на самостийном раннере NBK-HOME — одна регистрация раннера гейтит всё, приватность репозиториев минут не расходует.
 name: runner-hub
@@ -120,7 +120,7 @@ jobs:
         run: python -m mypy src
         working-directory: pilot
       - name: Test
-        run: python -m pytest --basetemp _pt
+        run: python -m pytest --basetemp "${{ runner.temp }}/pt"
         working-directory: pilot
 
   ui-teams-gates:
@@ -142,7 +142,7 @@ jobs:
       - name: Install
         run: python -m pip install pytest pytest-cov jsonschema
       - name: Tests with 100% coverage of tools
-        run: python -m pytest tests/ --cov=tools --cov-report=term-missing --cov-fail-under=100 --basetemp _pt
+        run: python -m pytest tests/ --cov=tools --cov-report=term-missing --cov-fail-under=100 --basetemp "${{ runner.temp }}/pt"
         working-directory: ui-teams
 
   gwar-gates:

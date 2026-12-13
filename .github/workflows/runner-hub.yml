@@ -186,4 +186,5 @@ jobs:
           cargo llvm-cov --all --fail-under-lines 100
         working-directory: gwar
       - name: "G0-плейсхолдер (T-0003-002): ждёт переноса симулятора v1.1 в genome-sim"
-        run: echo "G0: ждёт перенос симулятора v1.1 в genome-sim (T-0003-002) — шаг подключается отдельным PR"
+        run: |
+          echo "G0: ждёт перенос симулятора v1.1 в genome-sim (T-0003-002) — шаг подключается отдельным PR"

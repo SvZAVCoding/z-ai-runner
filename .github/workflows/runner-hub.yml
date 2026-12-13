@@ -187,4 +187,4 @@ jobs:
         working-directory: gwar
       - name: "G0-плейсхолдер (T-0003-002): ждёт переноса симулятора v1.1 в genome-sim"
         run: |
-          echo "G0: ждёт перенос симулятора v1.1 в genome-sim (T-0003-002) — шаг подключается отдельным PR"
+          echo "G0: waiting for simulator v1.1 port into genome-sim (T-0003-002) - wired in by a separate PR"

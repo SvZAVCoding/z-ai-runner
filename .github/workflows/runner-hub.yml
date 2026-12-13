@@ -1,6 +1,6 @@
 # zai-template: v1
-# version: 1.1.2
-# updated: 2026-12-12
+# version: 1.2.0
+# updated: 2026-12-13
 # description: Ворота-зонтик раннер-хаба на все пять репозиториев студии (T-0011-014, M-0010 r31): чекаут z-ai-platform, z-ai-studio, z-ai-pilot-s-0001, UI-TEAMs и GWAR секретом PRIVATE_READ_PAT (contents: read) и полный прогон ворот каждого на самостийном раннере NBK-HOME — одна регистрация раннера гейтит всё, приватность репозиториев минут не расходует.
 name: runner-hub
 
@@ -73,6 +73,8 @@ jobs:
           python3 tools/plan_check.py --selftest
           python3 tools/status_build.py --selftest
           python3 tools/final_report.py --selftest
+          python3 tools/meeting.py selftest
+          python3 tools/validate_studio.py --selftest
         working-directory: z-ai-studio
       - name: Отдел кадров (студия)
         run: python3 tools/hr.py validate

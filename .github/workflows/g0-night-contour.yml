@@ -1,0 +1,49 @@
+# zai-template: v1
+# version: 1.0.0
+# updated: 2026-12-14
+# description: Ночной контур ворот G0 — 13 000 000 прогонов кампании «Гроза» из genome-sim на мастере-сиде 20261103 (T-0003-002, срез 4, M-0009). Тот же детерминированный сид-регресс, что и именованный шаг зонта runner-hub 1.3.2, но на объёме, который невыгодно гонять на каждый push: пороги гл. 15.3 GDD (девять финалов ≥ 1 %, E0 ≤ 10 %, стоп-гены 0, узлы ≥ 85 %, энтропия ≥ 2,4 бита) проверяются на 13 млн прогонов. Расписание — 03:00 MSK ежедневно (00:00 UTC); ручной запуск — workflow_dispatch. Тела шагов ASCII по RUNNER_PROTOCOL §4 (PowerShell 5.1 без BOM). Артефакт — markdown-отчёт genome-sim::g0::g0_markdown: копится в сводку прогона и в лог; приёмочный артефакт зала — docs/reports/g0-night-contour-20261214.md в GWAR (коммит среза 4).
+name: g0-night-contour
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: g0-night-contour
+  cancel-in-progress: false
+
+jobs:
+  contour:
+    name: "G0 ночной контур 13 млн (T-0003-002, срез 4, M-0009)"
+    runs-on: self-hosted
+    timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+      RUSTFLAGS: "-D warnings"
+    steps:
+      - name: Чекаут GWAR (секрет PRIVATE_READ_PAT)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: SvZAVCoding/GWAR
+          ref: main
+          path: gwar
+          token: ${{ secrets.PRIVATE_READ_PAT }}
+      - name: Rust toolchain 1.97.1
+        run: |
+          rustup toolchain install 1.97.1 --profile minimal
+          rustup default 1.97.1
+      - name: "G0 ночной контур: 13 000 000 прогонов, мастер-сид 20261103"
+        run: |
+          $env:SIM_RUNS_G0_OVERRIDE = "13000000"
+          $env:SIM_RUNS_G0_REPORT = Join-Path $env:RUNNER_TEMP "g0-night-13m.md"
+          cargo test --release -p genome-sim g0_full_regression_passes -- --nocapture
+        working-directory: gwar
+      - name: Отчёт контура в сводку прогона
+        run: |
+          $report = Join-Path $env:RUNNER_TEMP "g0-night-13m.md"
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "# G0 night contour 13M runs (seed 20261103)"
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value (Get-Content -Raw -Encoding UTF8 $report)

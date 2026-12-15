@@ -38,7 +38,6 @@ LABEL = 'cron-audit'
 GATE_JOBS = {
     'z-ai-platform': 'SvZAVCoding/z-ai-platform',
     'z-ai-studio': 'SvZAVCoding/z-ai-studio',
-    'z-ai-pilot-s-0001': 'SvZAVCoding/z-ai-pilot-s-0001',
     'UI-TEAMs': 'SvZAVCoding/UI-TEAMs',
     'GWAR': 'SvZAVCoding/GWAR',
 }

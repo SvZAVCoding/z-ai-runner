@@ -193,6 +193,9 @@ def ensure_label(repo: str, token: str, base: str) -> None:
         repo: Хаб-репозиторий карточек.
         token: Токен из GITHUB_TOKEN.
         base: Корень API.
+
+    Returns:
+        None. Метка создаётся или уже существует (422); при иной ошибке — WARN.
     """
     status, _ = api(f'/repos/{repo}/labels', 'POST',
                     {'name': LABEL, 'color': 'd73a4a',
@@ -218,8 +221,7 @@ def open_issues(repo: str, token: str, base: str) -> list[dict]:
     return [i for i in (data or []) if isinstance(i, dict) and 'pull_request' not in i]
 
 
-def run_audit(repo: str, run: dict, jobs: list[dict], token: str, base: str,
-              dry_run: bool = False) -> int:
+def run_audit(repo: str, run: dict, jobs: list[dict], token: str, base: str, dry_run: bool = False) -> int:
     """Исполняет цикл крон-аудита: создать/дописать карточки или закрыть.
 
     Args:
@@ -282,6 +284,9 @@ def run_audit(repo: str, run: dict, jobs: list[dict], token: str, base: str,
 def selftest() -> int:
     """Самотест: классификация джоб, дедупликация, тексты карточек — без сети.
 
+    Args:
+        Нет аргументов: самотест работает на фикстурах без сети.
+
     Returns:
         0 — все проверки пройдены; 1 — есть провал.
     """
@@ -329,6 +334,15 @@ def selftest() -> int:
 
 
 def main() -> int:
+    """Точка входа: разбирает аргументы, запускает самотест или цикл аудита.
+
+    Args:
+        Нет аргументов: параметры читаются из sys.argv (--run-id, --repo,
+        --jobs-file, --dry-run, --selftest).
+
+    Returns:
+        0 — цикл исполнен; 1 — нет токена/нет прогона/провал самотеста.
+    """
     parser = argparse.ArgumentParser(description='Крон-аудит: issue при high (AI-12)')
     parser.add_argument('--run-id', type=int, default=None, help='прогон зонта (github.run_id)')
     parser.add_argument('--repo', default=None, help='хаб-репозиторий карточек (по умолчанию GITHUB_REPOSITORY)')

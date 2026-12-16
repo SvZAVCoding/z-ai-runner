@@ -1,7 +1,7 @@
 # zai-template: v1
-# version: 1.0.0
-# updated: 2026-12-14
-# description: Ночной контур ворот G0 — 13 000 000 прогонов кампании «Гроза» из genome-sim на мастере-сиде 20261103 (T-0003-002, срез 4, M-0009). Тот же детерминированный сид-регресс, что и именованный шаг зонта runner-hub 1.3.2, но на объёме, который невыгодно гонять на каждый push: пороги гл. 15.3 GDD (девять финалов ≥ 1 %, E0 ≤ 10 %, стоп-гены 0, узлы ≥ 85 %, энтропия ≥ 2,4 бита) проверяются на 13 млн прогонов. Расписание — 03:00 MSK ежедневно (00:00 UTC); ручной запуск — workflow_dispatch. Тела шагов ASCII по RUNNER_PROTOCOL §4 (PowerShell 5.1 без BOM). Артефакт — markdown-отчёт genome-sim::g0::g0_markdown: копится в сводку прогона и в лог; приёмочный артефакт зала — docs/reports/g0-night-contour-20261214.md в GWAR (коммит среза 4).
+# version: 1.0.1
+# updated: 2026-12-16
+# description: Ночной контур ворот G0 — 13 000 000 прогонов кампании «Гроза» из genome-sim на мастере-сиде 20261103 (T-0003-002, срез 4, M-0009). Тот же детерминированный сид-регресс, что и именованный шаг зонта runner-hub 1.3.2, но на объёме, который невыгодно гонять на каждый push: пороги гл. 15.3 GDD (девять финалов ≥ 1 %, E0 ≤ 10 %, стоп-гены 0, узлы ≥ 85 %, энтропия ≥ 2,4 бита) проверяются на 13 млн прогонов. Расписание — 03:00 MSK ежедневно (00:00 UTC); ручной запуск — workflow_dispatch. Тела шагов ASCII по RUNNER_PROTOCOL §4 (PowerShell 5.1 без BOM). Артефакт — markdown-отчёт genome-sim::g0::g0_markdown: копится в сводку прогона и в лог; приёмочный артефакт зала — docs/reports/g0-night-contour-20261214.md в GWAR (коммит среза 4). v1.0.1 — тот же каталог сборки, что у зонта runner-hub 1.4.3 (вне рабочего дерева): release-сборка genome-sim не повторяется после каждого прогона (M-0009, раунд 33).
 name: g0-night-contour
 
 on:
@@ -32,6 +32,8 @@ jobs:
           ref: main
           path: gwar
           token: ${{ secrets.PRIVATE_READ_PAT }}
+      - name: "Каталог сборки вне рабочего дерева (тот же, что у зонта 1.4.3)"
+        run: Add-Content -Path $env:GITHUB_ENV -Value "CARGO_TARGET_DIR=$env:RUNNER_TOOL_CACHE\cargo-target\gwar"
       - name: Rust toolchain 1.97.1
         run: |
           rustup toolchain install 1.97.1 --profile minimal

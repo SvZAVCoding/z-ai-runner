@@ -46,7 +46,7 @@ jobs:
           path: z-ai-platform
           token: ${{ secrets.PRIVATE_READ_PAT }}
       - name: "Чистка битых Python-заглушек тулкэша (зонт 1.5.1)"
-        shell: pwsh
+        shell: powershell
         run: |
           $tool = $env:RUNNER_TOOL_CACHE
           $py = Join-Path $tool 'Python'
@@ -92,7 +92,7 @@ jobs:
           path: z-ai-studio
           token: ${{ secrets.PRIVATE_READ_PAT }}
       - name: "Чистка битых Python-заглушек тулкэша (зонт 1.5.1)"
-        shell: pwsh
+        shell: powershell
         run: |
           $tool = $env:RUNNER_TOOL_CACHE
           $py = Join-Path $tool 'Python'
@@ -166,7 +166,7 @@ jobs:
           path: ui-teams
           token: ${{ secrets.PRIVATE_READ_PAT }}
       - name: "Чистка битых Python-заглушек тулкэша (зонт 1.5.1)"
-        shell: pwsh
+        shell: powershell
         run: |
           $tool = $env:RUNNER_TOOL_CACHE
           $py = Join-Path $tool 'Python'
@@ -361,7 +361,7 @@ jobs:
           # 1.4.3: без очистки — git clean в корне рабочего каталога стирал каталоги проектов
           clean: false
       - name: "Чистка битых Python-заглушек тулкэша (зонт 1.5.1)"
-        shell: pwsh
+        shell: powershell
         run: |
           $tool = $env:RUNNER_TOOL_CACHE
           $py = Join-Path $tool 'Python'
